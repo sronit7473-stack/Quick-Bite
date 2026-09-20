@@ -5,7 +5,8 @@ import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import authRoutes from "./routes/authRoutes.js";
 import errorHandler from "./middleware/errorMiddleware.js";
-
+import restaurantRoutes from "./routes/restaurantRoutes.js";
+import foodRoutes from "./routes/foodRoutes.js";
 const app = express();
 
 app.use(helmet());
@@ -26,6 +27,8 @@ app.get("/api/health", (req, res) => {
 
 // Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/restaurants", restaurantRoutes);
+app.use("/api/foods", foodRoutes);
 
 // 404 handler
 app.use((req, res) => {
