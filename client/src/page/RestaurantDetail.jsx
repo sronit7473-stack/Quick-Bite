@@ -3,10 +3,12 @@ import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Star, MapPin, Search } from "lucide-react";
 import api from "../service/api.js";
 import FoodCard from "../component/FoodCard.jsx";
+import { useCart } from "../context/CartContext.jsx";
 import toast from "react-hot-toast";
 
 const RestaurantDetail = () => {
   const { id } = useParams();
+  const { addItem } = useCart();
   const [restaurant, setRestaurant] = useState(null);
   const [foods, setFoods] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -46,12 +48,10 @@ const RestaurantDetail = () => {
     return () => clearTimeout(timer);
   }, [id, category, search]);
 
-  // build category list from the foods we already fetched — no extra API call needed
   const categories = [...new Set(foods.map((f) => f.category))];
 
-  const handleAddToCart = () => {
-    // cart isn't built until Day 4 — placeholder so the button isn't misleading
-    toast("Cart coming in the next milestone!", { icon: "🛒" });
+  const handleAddToCart = (food) => {
+    addItem(food, restaurant._id, restaurant.name);
   };
 
   if (!restaurant) {
@@ -60,7 +60,6 @@ const RestaurantDetail = () => {
 
   return (
     <div>
-      {/* header banner */}
       <div className="bg-ink text-paper">
         <div className="max-w-5xl mx-auto px-4 py-8">
           <Link to="/restaurants" className="flex items-center gap-1.5 text-paper/60 text-sm hover:text-paper">
@@ -84,7 +83,6 @@ const RestaurantDetail = () => {
         </div>
       </div>
 
-      {/* menu */}
       <div className="max-w-5xl mx-auto px-4 py-8">
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
           <div className="flex items-center border border-ink/15 rounded-md px-3 bg-paper flex-1">
