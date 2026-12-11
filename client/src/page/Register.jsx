@@ -76,7 +76,7 @@ const Register = () => {
       <div className="max-w-5xl mx-auto grid md:grid-cols-[1fr_1.3fr] gap-6">
         {/* LEFT — promo panel */}
         <div className="flex flex-col gap-4">
-          <div className="relative rounded-lg overflow-hidden h-56 bg-linear-to-br from-chili to-mango flex items-end p-5">
+          <div className="relative rounded-lg overflow-hidden h-56 bg-gradient-to-br from-chili to-mango flex items-end p-5">
             <span className="absolute top-4 left-4 bg-paper/90 text-ink text-xs font-medium px-3 py-1 rounded-full">
               New here? Start free
             </span>
@@ -143,7 +143,7 @@ const Register = () => {
             {/* Full name */}
             <div>
               <label className="text-xs font-medium text-ink/70">Full name</label>
-              <div className="flex items-center border border-ink/15 rounded-md px-3 mt-1 transition-colors">
+              <div className="flex items-center border border-ink/15 rounded-md px-3 mt-1 focus-within:border-chili transition-colors">
                 <User size={16} className="text-ink/40" />
                 <input
                   {...register("name", { required: "Name is required" })}
@@ -158,7 +158,7 @@ const Register = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-medium text-ink/70">Email</label>
-                <div className="flex items-center border border-ink/15 rounded-md px-3 mt-1 transition-colors">
+                <div className="flex items-center border border-ink/15 rounded-md px-3 mt-1 focus-within:border-chili transition-colors">
                   <Mail size={16} className="text-ink/40" />
                   <input
                     {...register("email", {
@@ -174,7 +174,7 @@ const Register = () => {
 
               <div>
                 <label className="text-xs font-medium text-ink/70">Phone</label>
-                <div className="flex items-center border border-ink/15 rounded-md px-3 mt-1 transition-colors">
+                <div className="flex items-center border border-ink/15 rounded-md px-3 mt-1 focus-within:border-chili transition-colors">
                   <Phone size={16} className="text-ink/40" />
                   <input
                     {...register("phone", { required: "Required" })}
@@ -189,7 +189,7 @@ const Register = () => {
             {/* Password */}
             <div>
               <label className="text-xs font-medium text-ink/70">Password</label>
-              <div className="flex items-center border border-ink/15 rounded-md px-3 mt-1 transition-colors">
+              <div className="flex items-center border border-ink/15 rounded-md px-3 mt-1 focus-within:border-chili transition-colors">
                 <Lock size={16} className="text-ink/40" />
                 <input
                   type={showPassword ? "text" : "password"}

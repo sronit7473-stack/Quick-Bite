@@ -30,9 +30,7 @@ const CartDrawer = () => {
         <div className="flex items-center justify-between p-5 border-b border-ink/10">
           <div>
             <p className="font-display text-xl">Your cart</p>
-            {restaurantName && (
-              <p className="text-ink/50 text-xs mt-0.5">from {restaurantName}</p>
-            )}
+            {restaurantName && <p className="text-ink/50 text-xs mt-0.5">from {restaurantName}</p>}
           </div>
           <button onClick={closeDrawer}>
             <X size={20} className="text-ink/50" />
@@ -83,9 +81,7 @@ const CartDrawer = () => {
                     </div>
                   </div>
 
-                  <p className="text-sm font-medium text-ink">
-                    Rs. {item.price * item.qty}
-                  </p>
+                  <p className="text-sm font-medium text-ink">Rs. {item.price * item.qty}</p>
                 </div>
               ))}
             </div>
@@ -95,7 +91,9 @@ const CartDrawer = () => {
         {items.length > 0 && (
           <div className="p-5 border-t border-ink/10">
             <div className="flex justify-between text-sm text-ink/60 mb-1">
-              <span>{totalItems} item{totalItems > 1 ? "s" : ""}</span>
+              <span>
+                {totalItems} item{totalItems > 1 ? "s" : ""}
+              </span>
               <span>Rs. {totalPrice}</span>
             </div>
             <div className="flex justify-between font-medium text-ink mb-4">

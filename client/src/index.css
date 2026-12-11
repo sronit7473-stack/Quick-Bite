@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -19,4 +18,43 @@ body {
   background-color: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-body);
+}
+
+html { scroll-behavior: smooth; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes dash { to { stroke-dashoffset: -28; } }
+@keyframes ping-soft { 0% { transform: scale(1); opacity: .35; } 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+.anim-fade-up { animation: fade-up .7s ease both; }
+.anim-dash { animation: dash 1s linear infinite; }
+.anim-ping { animation: ping-soft 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-float { animation: float-y 4s ease-in-out infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-up, .anim-float, .anim-dash, .anim-ping { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* scroll reveal */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; transition-delay: var(--d, 0ms); }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+/* marquee */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee 38s linear infinite; width: max-content; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+
+.mesh {
+  background:
+    radial-gradient(60% 50% at 85% 10%, rgba(242,169,59,.35), transparent 60%),
+    radial-gradient(50% 45% at 10% 20%, rgba(232,73,29,.16), transparent 60%),
+    radial-gradient(40% 40% at 60% 90%, rgba(76,122,94,.14), transparent 60%);
 }

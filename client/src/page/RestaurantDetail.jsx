@@ -11,20 +11,25 @@ const RestaurantDetail = () => {
   const { addItem } = useCart();
   const [restaurant, setRestaurant] = useState(null);
   const [foods, setFoods] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    const fetchRestaurant = async () => {
+    const load = async () => {
       try {
-        const res = await api.get(`/restaurants/${id}`);
-        setRestaurant(res.data.restaurant);
+        const [restaurantRes, reviewsRes] = await Promise.all([
+          api.get(`/restaurants/${id}`),
+          api.get("/reviews", { params: { restaurant: id } }),
+        ]);
+        setRestaurant(restaurantRes.data.restaurant);
+        setReviews(reviewsRes.data.reviews);
       } catch {
         toast.error("Restaurant not found");
       }
     };
-    fetchRestaurant();
+    load();
   }, [id]);
 
   useEffect(() => {
@@ -62,7 +67,10 @@ const RestaurantDetail = () => {
     <div>
       <div className="bg-ink text-paper">
         <div className="max-w-5xl mx-auto px-4 py-8">
-          <Link to="/restaurants" className="flex items-center gap-1.5 text-paper/60 text-sm hover:text-paper">
+          <Link
+            to="/restaurants"
+            className="flex items-center gap-1.5 text-paper/60 text-sm hover:text-paper"
+          >
             <ArrowLeft size={14} />
             Back to restaurants
           </Link>
@@ -73,7 +81,9 @@ const RestaurantDetail = () => {
           <div className="flex items-center gap-4 mt-3 text-sm text-paper/70">
             <span className="flex items-center gap-1">
               <Star size={14} className="text-mango fill-mango" />
-              {restaurant.rating > 0 ? restaurant.rating.toFixed(1) : "New"}
+              {restaurant.rating > 0
+                ? `${restaurant.rating.toFixed(1)} (${restaurant.numReviews || 0})`
+                : "New"}
             </span>
             <span className="flex items-center gap-1">
               <MapPin size={14} />
@@ -128,6 +138,34 @@ const RestaurantDetail = () => {
           <div className="grid sm:grid-cols-2 gap-4">
             {foods.map((food) => (
               <FoodCard key={food._id} food={food} onAdd={handleAddToCart} />
+            ))}
+          </div>
+        )}
+
+        <h2 className="font-display text-2xl text-ink mt-12">Reviews</h2>
+        {reviews.length === 0 ? (
+          <p className="text-ink/50 text-sm mt-2">No reviews yet.</p>
+        ) : (
+          <div className="mt-4 space-y-3">
+            {reviews.map((r) => (
+              <div key={r._id} className="bg-paper border border-ink/10 rounded-lg p-4">
+                <div className="flex justify-between items-center">
+                  <p className="text-sm font-medium text-ink">{r.customer?.name || "Customer"}</p>
+                  <div className="flex gap-0.5">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <Star
+                        key={n}
+                        size={14}
+                        className={n <= r.rating ? "text-mango fill-mango" : "text-ink/20"}
+                      />
+                    ))}
+                  </div>
+                </div>
+                {r.comment && <p className="text-sm text-ink/70 mt-2">{r.comment}</p>}
+                <p className="text-xs text-ink/40 mt-2">
+                  {new Date(r.createdAt).toLocaleDateString()}
+                </p>
+              </div>
             ))}
           </div>
         )}

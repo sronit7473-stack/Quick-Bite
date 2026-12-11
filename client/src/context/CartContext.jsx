@@ -9,56 +9,35 @@ export const CartProvider = ({ children }) => {
   const [items, setItems] = useState([]);
   const [restaurantId, setRestaurantId] = useState(null);
   const [restaurantName, setRestaurantName] = useState(null);
-
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  // NEW
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  // Load cart from localStorage
+  // load the saved cart once on first mount
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-
         setItems(parsed.items || []);
         setRestaurantId(parsed.restaurantId || null);
         setRestaurantName(parsed.restaurantName || null);
-      } catch (error) {
-        console.error("Failed to load cart:", error);
+      } catch {
         localStorage.removeItem(STORAGE_KEY);
       }
     }
-
-    // IMPORTANT
-    setIsLoaded(true);
   }, []);
 
-  // Save cart to localStorage
+  // save whenever the cart changes
   useEffect(() => {
-    // Don't save before the cart has finished loading
-    if (!isLoaded) return;
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        items,
-        restaurantId,
-        restaurantName,
-      })
-    );
-  }, [items, restaurantId, restaurantName, isLoaded]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, restaurantId, restaurantName }));
+  }, [items, restaurantId, restaurantName]);
 
   const addItem = (food, fromRestaurantId, fromRestaurantName) => {
+    // switching restaurants: confirm before wiping the cart
     if (restaurantId && restaurantId !== fromRestaurantId) {
       const confirmSwitch = window.confirm(
         `Your cart has items from ${restaurantName}. Start a new cart for ${fromRestaurantName}?`
       );
-
       if (!confirmSwitch) return;
-
       setItems([]);
     }
 
@@ -66,18 +45,10 @@ export const CartProvider = ({ children }) => {
     setRestaurantName(fromRestaurantName);
 
     setItems((prev) => {
-      const existing = prev.find(
-        (i) => i.foodId === food._id
-      );
-
+      const existing = prev.find((i) => i.foodId === food._id);
       if (existing) {
-        return prev.map((i) =>
-          i.foodId === food._id
-            ? { ...i, qty: i.qty + 1 }
-            : i
-        );
+        return prev.map((i) => (i.foodId === food._id ? { ...i, qty: i.qty + 1 } : i));
       }
-
       return [
         ...prev,
         {
@@ -96,27 +67,16 @@ export const CartProvider = ({ children }) => {
 
   const updateQty = (foodId, qty) => {
     if (qty < 1) return;
-
-    setItems((prev) =>
-      prev.map((i) =>
-        i.foodId === foodId
-          ? { ...i, qty }
-          : i
-      )
-    );
+    setItems((prev) => prev.map((i) => (i.foodId === foodId ? { ...i, qty } : i)));
   };
 
   const removeItem = (foodId) => {
     setItems((prev) => {
-      const next = prev.filter(
-        (i) => i.foodId !== foodId
-      );
-
+      const next = prev.filter((i) => i.foodId !== foodId);
       if (next.length === 0) {
         setRestaurantId(null);
         setRestaurantName(null);
       }
-
       return next;
     });
   };
@@ -127,15 +87,8 @@ export const CartProvider = ({ children }) => {
     setRestaurantName(null);
   };
 
-  const totalItems = items.reduce(
-    (sum, i) => sum + i.qty,
-    0
-  );
-
-  const totalPrice = items.reduce(
-    (sum, i) => sum + i.qty * i.price,
-    0
-  );
+  const totalItems = items.reduce((sum, i) => sum + i.qty, 0);
+  const totalPrice = items.reduce((sum, i) => sum + i.qty * i.price, 0);
 
   return (
     <CartContext.Provider
@@ -143,17 +96,13 @@ export const CartProvider = ({ children }) => {
         items,
         restaurantId,
         restaurantName,
-
         addItem,
         updateQty,
         removeItem,
         clearCart,
-
         totalItems,
         totalPrice,
-
         isDrawerOpen,
-
         openDrawer: () => setIsDrawerOpen(true),
         closeDrawer: () => setIsDrawerOpen(false),
       }}
@@ -163,14 +112,4 @@ export const CartProvider = ({ children }) => {
   );
 };
 
-export const useCart = () => {
-  const context = useContext(CartContext);
-
-  if (!context) {
-    throw new Error(
-      "useCart must be used inside CartProvider"
-    );
-  }
-
-  return context;
-};
+export const useCart = () => useContext(CartContext);

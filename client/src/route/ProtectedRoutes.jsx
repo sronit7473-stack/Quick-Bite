@@ -1,8 +1,8 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 
-
-const ProtectedRoute = ({ children, allowedRoles }) => {
+// allowedRoles is optional — if omitted, any logged-in user can access
+const ProtectedRoutes = ({ children, allowedRoles }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -14,10 +14,10 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/" replace />; 
+    return <Navigate to="/" replace />; // logged in, but wrong role
   }
 
   return children;
 };
 
-export default ProtectedRoute;
+export default ProtectedRoutes;

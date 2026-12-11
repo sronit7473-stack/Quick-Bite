@@ -47,7 +47,7 @@ const Login = () => {
       <div className="max-w-4xl mx-auto grid md:grid-cols-[1fr_1.3fr] gap-6">
         {/* LEFT — promo panel */}
         <div className="flex flex-col gap-4">
-          <div className="relative rounded-lg overflow-hidden h-48 bg-linear-to-br from-ink to-ink-soft flex items-end p-5">
+          <div className="relative rounded-lg overflow-hidden h-48 bg-gradient-to-br from-ink to-ink-soft flex items-end p-5">
             <p className="font-display text-2xl text-paper leading-tight">
               Good to see you again.
             </p>
@@ -88,7 +88,7 @@ const Login = () => {
 
             <div>
               <label className="text-xs font-medium text-ink/70">Password</label>
-              <div className="flex items-center border border-ink/15 rounded-md px-3 mt-1 transition-colors">
+              <div className="flex items-center border rounded-md px-3 mt-1 focus-within:border-chili transition-colors">
                 <Lock size={16} className="text-ink/40" />
                 <input
                   type={showPassword ? "text" : "password"}
