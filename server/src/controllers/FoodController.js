@@ -2,9 +2,15 @@ import Food from "../models/Food.js";
 import Restaurant from "../models/Restaurant.js";
 import { validationResult } from "express-validator";
 
-// Helper: confirm the logged-in user owns this restaurant
 const getOwnedRestaurant = async (userId) => {
   return Restaurant.findOne({ owner: userId });
+};
+
+// FormData sends booleans as the strings "true"/"false" — convert safely
+const toBool = (v) => {
+  if (v === true || v === "true") return true;
+  if (v === false || v === "false") return false;
+  return undefined;
 };
 
 // @route   POST /api/foods   (restaurant role only)
@@ -28,7 +34,7 @@ export const createFood = async (req, res, next) => {
       description,
       price,
       category,
-      isVeg,
+      isVeg: toBool(isVeg),
       image: req.file?.path || "",
     });
 
@@ -49,6 +55,21 @@ export const getFoods = async (req, res, next) => {
     if (search) filter.name = { $regex: search, $options: "i" };
 
     const foods = await Food.find(filter).populate("restaurant", "name image");
+    res.status(200).json({ success: true, count: foods.length, foods });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @route   GET /api/foods/my   (restaurant only — includes unavailable items)
+export const getMyFoods = async (req, res, next) => {
+  try {
+    const restaurant = await getOwnedRestaurant(req.user.id);
+    if (!restaurant) {
+      return res.status(404).json({ success: false, message: "No restaurant found for this account" });
+    }
+
+    const foods = await Food.find({ restaurant: restaurant._id }).sort({ createdAt: -1 });
     res.status(200).json({ success: true, count: foods.length, foods });
   } catch (error) {
     next(error);
@@ -85,10 +106,14 @@ export const updateFood = async (req, res, next) => {
 
     if (name) food.name = name;
     if (description !== undefined) food.description = description;
-    if (price !== undefined) food.price = price;
+    if (price !== undefined && price !== "") food.price = price;
     if (category) food.category = category;
-    if (typeof isVeg === "boolean") food.isVeg = isVeg;
-    if (typeof isAvailable === "boolean") food.isAvailable = isAvailable;
+
+    const veg = toBool(isVeg);
+    if (veg !== undefined) food.isVeg = veg;
+    const available = toBool(isAvailable);
+    if (available !== undefined) food.isAvailable = available;
+
     if (req.file?.path) food.image = req.file.path;
 
     await food.save();
