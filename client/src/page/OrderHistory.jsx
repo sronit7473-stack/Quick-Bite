@@ -4,7 +4,7 @@ import { Package, Star, MapPinned, ReceiptText, Wallet, PiggyBank, Activity, Che
 import api from "../service/api.js";
 import { useSocketEvent } from "../hook/useSocketEvent.js";
 import Photo from "../component/Photo.jsx";
-import PageHeader from "../component/TageHeader.jsx";
+import PageHeader from "../component/PageHeader.jsx";
 import StatTile from "../component/StatTile.jsx";
 import { restaurantPhoto } from "../util/photo.js";
 import toast from "react-hot-toast";
